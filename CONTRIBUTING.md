@@ -10,7 +10,7 @@ Use [Development](docs/DEVELOPMENT.md) to set up a checkout. Use [Architecture](
 4. Regenerate built assets instead of editing them directly.
 5. For every user-visible change, add or update a Changeset before marking implementation complete, even when no commit or release is requested. Run `npm run changeset`, select `orca-sidenote`, choose the appropriate semantic-version bump, and write a short release note. Include the `.changeset/*.md` entry when committing the change. Documentation-only changes need no release entry.
 
-Follow [Verification](docs/VERIFICATION.md) to choose checks and record results. `npm test` covers portable model, editor, and release tests. For documentation-only changes, check links and documented commands instead of running unrelated builds or behavior tests. Review generated version PRs as described in [Release](docs/RELEASE.md). The release/version workflow generates `CHANGELOG.md`.
+Follow [Verification](docs/VERIFICATION.md) to choose checks and record results, including for documentation-only changes. `npm test` covers portable model, editor, and release tests. Review generated version PRs as described in [Release](docs/RELEASE.md). The release/version workflow generates `CHANGELOG.md`.
 
 ## Submit a change
 

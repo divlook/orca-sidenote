@@ -8,15 +8,11 @@ A recovery collection may exist only in panel memory. Back it up or copy its con
 
 ## Save notes
 
-Text edits update the full collection draft immediately. Consecutive text saves that have not started writing may share one storage attempt with the latest complete collection, including edits to different cards. Intermediate text snapshots may never reach storage. An in-flight write is unchanged. Creating, reordering, assigning labels, retrying, deleting or pruning a note, checking or changing focus, and acquiring an exclusive operation lease end the group; different scopes or draft instances never share it. Writes retain their global execution order.
-
-Every grouped save caller finishes only after the replacement attempt completes. As before, a text-save promise fulfills even if storage fails; the error remains in session state rather than rejecting the promise. Pending counts include all accepted callers until their attempt completes. The latest failed full draft remains visible and retryable, and an older completion cannot clear its error. Pending drafts exist only in panel memory until saved; copy or back them up before closing or reloading after an error.
+SideNote saves edits automatically. While a save is pending or has failed, the complete collection draft stays visible in this panel. If a save fails, select **Retry save**. Before closing or reloading, confirm the save succeeded, copy the unsaved content, or [back it up](#back-up-notes).
 
 ## Label notes
 
-Each note can have one label or none. Select **+ Label** or the current label on a card to assign, replace, or clear it, including on minimized cards. Labels do not change note order or enforce a workflow.
-
-Under **Note Settings → Labels**, add, rename, recolor, reorder, or delete labels. The catalog is shared across projects and worktrees in this store. Deleting a label clears its assignments; resetting labels clears all assignments and replaces the catalog with the four defaults. Both actions affect the whole store. Save or copy unsaved changes in other Note panels and close them before confirming. See [Catalog management](LABELS.md#catalog-management) for confirmation and partial-failure behavior.
+See [Note labels](LABELS.md) to assign labels and manage the shared catalog. The transfer steps below explain which labels and assignments are backed up, restored, or copied.
 
 ## Back up notes
 
@@ -72,7 +68,7 @@ Under **Note Settings**, select **Delete all notes…**. The count covers notes 
 
 Confirmation removes all `note:v1:` keys and discards this panel's drafts and undo history. Settings, label filters, and the label catalog remain. Cancel before confirmation to preserve notes. Storage has no atomic bulk delete. A failure may leave some notes deleted and others available for retry. Closing after partial failure does not restore deleted notes.
 
-Deleting one card is an ordered, target-only transaction: it waits for earlier writes and saves its collection without that note, without a global lease or refocusing the panel. The card and its draft are removed only after a successful write. During that draft's lifetime, later queued snapshots also omit the deleted ID so they cannot restore it. An explicit lease replacement creates a new draft and can restore the same ID. A failed request may have an unknown outcome; the panel rereads clean data without discarding unsaved drafts. A successful deletion clears only that card's editor history; it does not change other notes or preferences. Bulk deletion and transfer remain exclusive operations and drain pending single-card deletions.
+Deleting a single card permanently removes only that note. After the deletion saves, SideNote removes the card, its draft, and its editor history, leaving other notes and preferences unchanged. If a deletion fails, its outcome may be unknown. SideNote reloads saved data without discarding unsaved drafts; check which notes remain before trying again.
 
 ## Formats and limits
 

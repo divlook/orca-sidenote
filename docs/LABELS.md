@@ -44,7 +44,7 @@ Note Settings contains label management. Cards provide assignment and removal, r
 Users can:
 
 - Add labels, appended to the end of the catalog.
-- Edit a label's name and palette color, then select **Save changes** for that label. Unsaved edits remain in the panel for retry if saving fails. Saved changes apply to every note using that label.
+- Edit a label's name or palette color, then select **Save changes** for that label. The unsaved indicator stays until you save or revert the edit. If saving fails, the draft remains available for retry. Saved changes apply to every note using that label.
 - Choose a color from a compact dropdown showing named palette colors for both new and existing labels.
 - Reorder labels by dragging or using move-up and move-down buttons. The resulting order applies to every card's picker, not to note order.
 - Delete labels.
@@ -78,16 +78,9 @@ See [Back up notes](DATA.md#back-up-notes) for what's included in a backup, [Res
 
 ## Storage and integration constraints
 
-The label feature must preserve the existing contracts rather than bypass them:
+Each label has a stable ID independent of its name and color, so renaming or recoloring it keeps its assignments. Changing a note's label preserves its text, drafts, and editor history. Deleting or resetting labels does not let an earlier pending edit bring removed assignments back.
 
-- Keep `note:v1:` + `JSON.stringify([hostId, path])` unchanged, including exact host/path isolation.
-- Keep label identity independent of its editable name and color so renaming does not detach notes.
-- Preserve note IDs and collection order. Label-only changes must not discard note text, failed drafts, per-note editor history, or view state.
-- Integrate label assignments into ordered collection writes and recovery data. Stale queued snapshots must not resurrect assignments removed by deletion or reset.
-- Preserve focus-generation and editor revision/key guards, fail-closed readiness, visible save failures, and retry behavior.
-- Preserve the existing restore preview, protection-file, confirmation, and partial-write safety contracts for label data as well as text. Do not promise an atomic store-wide transaction where the host provides none.
-
-The current collection and archive schemas, including compatibility with older data, are documented in [Data](DATA.md).
+See [Formats and limits](DATA.md#formats-and-limits) for the storage and archive formats and [Architecture](ARCHITECTURE.md) for how label operations fit into collection writes and recovery.
 
 ## Verification
 

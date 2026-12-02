@@ -40,7 +40,7 @@ Disabling needs no approval. Re-enabling a disabled code-running plugin needs ap
 /Applications/Orca.app/Contents/Resources/bin/orca worktree ps --environment local --limit 10000 --json
 ```
 
-The worker uses this query with a 15-second timeout and an output-size bound. It accepts only one active target in a complete list. When reporting errors, include Orca and Node versions, reproduction steps, and command error codes. Redact note content, private paths, and host details.
+For a paired environment, replace `local` with its selector. The worker uses a complete snapshot to verify the focused worktree. When reporting errors, include Orca and Node versions, reproduction steps, and command error codes. Redact note content, private paths, and host details.
 
 ## Upgrades
 

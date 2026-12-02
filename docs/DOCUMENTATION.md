@@ -12,7 +12,7 @@ Use [Agent guidance](../AGENTS.md#read-by-task) to locate documents by topic. Fo
 
 Prefer an edit in the authoritative document. Add material only if it changes a reader's action, explains a non-obvious constraint or ownership decision, or supplies a missing verification condition. Keep code-discoverable details in the code and per-change results in the change report.
 
-Complete this step when each affected topic has either a necessary correction or gap to address, or existing guidance that remains sufficient. An implementation change may need no guide edits; release-entry requirements are separate.
+For each affected topic, identify what needs correction or confirm that the existing guidance is sufficient. An implementation change may need no guide edits; release-entry requirements are separate.
 
 ## 2. Check facts against evidence
 
@@ -25,7 +25,7 @@ Compare each affected claim with the source that owns it:
 
 Preserve storage identities, data-loss warnings, approval boundaries, limits, and recovery conditions. Document an implementation mismatch explicitly. A prose edit alone does not repair a code defect.
 
-Complete this step when every affected claim has supporting evidence or an explicit unresolved issue. If a source is unavailable, report the missing source rather than guessing.
+Support every affected claim with evidence or record it as unresolved. If a source is unavailable, report the missing source rather than guessing.
 
 ## 3. Repair structure and connections
 
@@ -37,7 +37,7 @@ Keep prerequisites and warnings before the actions they govern. Group a concept'
 
 Remove obsolete instructions, duplicate explanations, and accumulated work logs that no longer guide a task. Keep current verification procedures in [Verification](VERIFICATION.md) and per-change results in the change report. Preserve user-authored notes and historical release entries.
 
-Complete this step when changed guidance has an entry path, links to renamed or removed headings are updated, and removed passages are obsolete, redundant, or unnecessary for the task.
+Give changed guidance an entry path. Update links that point to moved or removed files or headings.
 
 ## 4. Improve the writing
 
@@ -54,11 +54,9 @@ When these editing skills are available, use them for their respective tasks:
 
 The skills guide the editing method. Repository evidence and safety contracts determine what the text may claim.
 
-Complete this step when each edit fixes an identified reader problem without introducing an unsupported claim or losing a condition.
-
 ## 5. Verify and report
 
-Follow the documentation-only checks in [Verification](VERIFICATION.md#runtime-configuration-and-dependencies). Check links, target headings, and commands introduced or affected by the edits. Check incoming links when a file or heading moves or is removed. Verify new or changed external requirements against their official sources.
+Follow the documentation-only checks in [Verification](VERIFICATION.md#runtime-configuration-and-dependencies). Check incoming links when a file or heading moves or is removed. Verify new or changed external requirements against their official sources.
 
 Use [Contributing](../CONTRIBUTING.md#prepare-a-change) as the authority for generated files and release entries. [Release](RELEASE.md#prepare-a-distribution) owns distribution checks, which are separate from this procedure. Documentation maintenance alone does not authorize a commit, version bump, release, access approval, or changes to user data.
 
