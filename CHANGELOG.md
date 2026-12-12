@@ -1,5 +1,11 @@
 # orca-sidenote
 
+## 0.10.3
+
+### Patch Changes
+
+- b8c4799: Fixed an issue where SideNote could not verify the active worktree when Orca omitted the host ID of an unrelated worktree.
+
 ## 0.10.2
 
 ### Patch Changes
