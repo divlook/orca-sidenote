@@ -3,13 +3,14 @@ import { isAbsolute } from 'node:path'
 
 type Environment = `runtime:${string}`
 type Workspace = {
-  target: NoteTarget
+  target: Omit<NoteTarget, 'hostId'> & { hostId: NoteTarget['hostId'] | undefined }
   id: string
   identity?: string
   instanceId?: string
   isActive: boolean
   address?: { environment: string; worktree: string }
 }
+type LocalWorkspace = Workspace & { target: NoteTarget & { hostId: 'local' | null } }
 
 export type ConfirmedFocus =
   | { kind: 'local'; target: NoteTarget; workspaceId: string; worktree: string | undefined }
@@ -36,9 +37,11 @@ function readSnapshot(snapshot: unknown): { rows: Workspace[]; omitted: string[]
     || !hostScope.omittedHostIds.every(text)
     || new Set(hostScope.omittedHostIds).size !== hostScope.omittedHostIds.length) invalidFocus()
   const rows = worktrees.map((row: unknown): Workspace => {
-    if (!record(row) || !text(row.worktreeId) || !text(row.path) || typeof row.isActive !== 'boolean'
-      || (row.hostId !== null && !text(row.hostId))) invalidFocus()
-    const target: NoteTarget = { path: row.path, hostId: row.hostId }
+    if (!record(row) || !text(row.worktreeId) || !text(row.path) || typeof row.isActive !== 'boolean') invalidFocus()
+    const { hostId } = row
+    if (hostId === undefined && Object.hasOwn(row, 'hostId')) invalidFocus()
+    if (hostId !== undefined && hostId !== null && !text(hostId)) invalidFocus()
+    const target: Workspace['target'] = { path: row.path, hostId }
     if (text(row.repo)) target.project = row.repo
     if (text(row.displayName)) target.worktree = row.displayName
     else if (text(row.branch)) target.worktree = row.branch.replace(/^refs\/heads\//, '')
@@ -61,11 +64,11 @@ function focusId(context: unknown): string | null {
   return context.workspaceId
 }
 
-function localHost({ target }: Workspace): boolean {
-  return target.hostId === 'local' || target.hostId === null
+function localHost(row: Workspace): row is LocalWorkspace {
+  return row.target.hostId === 'local' || row.target.hostId === null
 }
 
-function localFocus(row: Workspace, workspaceId: string): ConfirmedFocus {
+function localFocus(row: LocalWorkspace, workspaceId: string): ConfirmedFocus {
   if (!isAbsolute(row.target.path)) invalidFocus()
   return {
     kind: 'local', target: row.target, workspaceId,
@@ -94,7 +97,7 @@ function matchesPairedRow(row: Workspace, id: string, host: Environment): boolea
   if (row.id === id) return true
   // The server's own snapshot can call its host "local". Its instance must match the
   // desktop's host-qualified projection, not an identity in another runtime's namespace.
-  return localHost(row) && !!row.instanceId
+  return (row.target.hostId === undefined || localHost(row)) && !!row.instanceId
     && id === `identity:wt2:${encodeURIComponent(host)}:${encodeURIComponent(row.instanceId)}`
 }
 
@@ -115,9 +118,10 @@ async function matchFocus(sources: FocusSources, workspaceId: string | null): Pr
     const host: Environment = `runtime:${remoteHost}`
     if (!pairedEnvironment(host) || !(await readRemoteHosts(sources)).has(host)) invalidFocus()
     const remote = readSnapshot(await sources.snapshot(remoteHost))
-    if (remote.omitted.includes('local') || remote.omitted.includes(host)
-      || remote.rows.filter(row => matchesPairedRow(row, workspaceId, host)
-        && (localHost(row) || row.target.hostId === host)).length !== 1) invalidFocus()
+    if (remote.omitted.includes('local') || remote.omitted.includes(host)) invalidFocus()
+    const matches = remote.rows.filter(row => matchesPairedRow(row, workspaceId, host)
+      && (row.target.hostId === undefined || localHost(row) || row.target.hostId === host))
+    if (matches.length !== 1 || matches[0].target.hostId === undefined) invalidFocus()
     return { kind: 'remote' }
   }
   const local = readSnapshot(await sources.snapshot('local'))
@@ -133,6 +137,7 @@ async function matchFocus(sources: FocusSources, workspaceId: string | null): Pr
   const localMatches = local.rows.filter(row => row.id === workspaceId || row.identity === workspaceId)
   if (localMatches.length > 1) invalidFocus()
   const match = localMatches[0]
+  if (match && match.target.hostId === undefined) invalidFocus()
   // Orca's worker projects modern local Git workspaces with this host-qualified ID.
   // A paired catalog projects a raw ID, or a fallback identity qualified by its host.
   if (match && localHost(match) && match.identity === workspaceId && workspaceId.startsWith('identity:wt2:local:')) {
@@ -145,7 +150,13 @@ async function matchFocus(sources: FocusSources, workspaceId: string | null): Pr
     const remote = readSnapshot(await sources.snapshot(host.slice('runtime:'.length)))
     // A paired server does not expose its own pairings to this desktop's sidebar.
     if (remote.omitted.some(uncovered => uncovered === host || uncovered !== 'local' && !pairedEnvironment(uncovered))) invalidFocus()
-    return remote.rows.filter(row => matchesPairedRow(row, workspaceId, host)).length
+    let matches = 0
+    for (const row of remote.rows) {
+      if (!matchesPairedRow(row, workspaceId, host)) continue
+      if (row.target.hostId === undefined) invalidFocus()
+      matches++
+    }
+    return matches
   }))
   const remoteMatches = remotes.reduce((sum, size) => sum + size, 0)
   if (Number(!!match) + remoteMatches !== 1) invalidFocus()
